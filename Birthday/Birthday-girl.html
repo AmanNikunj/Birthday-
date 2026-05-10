@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Love ❤️</title>
+    <style>
+        :root {
+            --primary-pink: #ff85a1;
+            --soft-pink: #ffeef2;
+            --dark-pink: #d63384;
+            --text-gray: #7d5a70;
+            --heart-red: #ff4d6d;
+        }
+
+        body {
+            background-color: var(--soft-pink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-element {
+            position: absolute;
+            bottom: -100px;
+            opacity: 0.7;
+            animation: floatUp 7s linear forwards;
+        }
+
+        .heart {
+            width: 20px;
+            height: 20px;
+            background-color: var(--heart-red);
+            transform: rotate(-45deg);
+            position: relative;
+        }
+        .heart::before, .heart::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: var(--heart-red);
+            border-radius: 50%;
+        }
+        .heart::before { top: -10px; left: 0; }
+        .heart::after { left: 10px; top: 0; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        .card-container {
+            background: white;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(214, 51, 132, 0.15);
+            text-align: center;
+            width: 360px;
+            min-height: 550px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            margin: 20px;
+            overflow: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Memory Grid with Zoom Animations */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 8px 8px 18px 8px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            transform: rotate(var(--r)) scale(1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.1);
+            z-index: 100;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Beautiful Ken Burns Effect (Slow Zoom) */
+            /* animation: kenburns 10s infinite alternate; */
+        }
+
+        @keyframes kenburns {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.3) translate(5%, 5%); }
+        }
+
+        /* Staggered entry for polaroids */
+        #phase3 .polaroid {
+            opacity: 0;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        #phase3 .polaroid:nth-child(1) { animation-delay: 0.2s; }
+        #phase3 .polaroid:nth-child(2) { animation-delay: 0.4s; }
+        #phase3 .polaroid:nth-child(3) { animation-delay: 0.6s; }
+        #phase3 .polaroid:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+            to { opacity: 1; transform: scale(1) rotate(var(--r)); }
+        }
+
+        .progress-container {
+            background: #f0f0f0;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 25px auto;
+            width: 90%;
+        }
+
+        .progress-fill {
+            background: linear-gradient(to right, #ff85a1, #d63384);
+            height: 100%;
+            width: 0%;
+            transition: width 4s linear;
+        }
+
+        .cake-wrapper { position: relative; font-size: 80px; margin-bottom: 20px; }
+        .flame {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            font-size: 30px; animation: flicker 0.3s infinite alternate;
+        }
+
+        h1 { color: var(--dark-pink); font-size: 1.5rem; margin: 10px 0; font-weight: 700; }
+        p { color: var(--text-gray); font-size: 0.9rem; line-height: 1.4; }
+
+        .btn-action {
+            background: linear-gradient(135deg, #ff85a1 0%, #fd5a84 100%);
+            color: white; border: none; padding: 15px 35px; border-radius: 50px;
+            font-weight: bold; font-size: 1.1rem; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 133, 161, 0.4); transition: 0.3s;
+        }
+
+        .btn-action:hover { transform: scale(1.05); }
+
+        .gift-box { font-size: 60px; cursor: pointer; display: inline-block; margin: 10px 0; transition: 0.3s; }
+        .gift-box.waiting { filter: grayscale(1); opacity: 0.5; cursor: not-allowed; }
+        .gift-box.ready { 
+            animation: pulseShake 1.5s infinite; 
+        }
+        
+        @keyframes pulseShake {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1); }
+        }
+
+        .birthday-note {
+            background: #fffafa; 
+            padding: 20px; 
+            border-radius: 20px; 
+            text-align: left; 
+            margin-top: 5px; 
+            line-height: 1.6;
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid var(--soft-pink);
+        }
+
+        .fade-in { animation: fadeIn 0.8s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .player-hidden { position: absolute; left: -9999px; width: 1px; height: 1px; }
+
+        #status-text {
+            font-size: 0.8rem;
+            color: var(--primary-pink);
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="birthday-music" class="player-hidden"></div>
+    <div id="note-music" class="player-hidden"></div>
+
+    <div class="bg-container" id="bg-container"></div>
+
+    <div class="card-container">
+        
+        <!-- PHASE 1: LOADING -->
+        <div id="phase1" class="fade-in">
+            <div style="font-size: 50px; margin-bottom: 10px; animation: pulseShake 2s infinite;">✨❤️✨</div>
+            <h1>Preparing Surprise...</h1>
+            <div class="progress-container">
+                <div id="bar" class="progress-fill"></div>
+            </div>
+            <p>Gathering all our memories...</p>
+        </div>
+
+        <!-- PHASE 2: WISH -->
+        <div id="phase2" class="hidden fade-in">
+            <div class="cake-wrapper">
+                <div id="flame" class="flame">🔥</div>
+                🎂
+            </div>
+            <h1>Make a wish!</h1>
+            <p>Close your eyes, think of us, and blow the candle!</p>
+            <button id="blow-btn" class="btn-action" onclick="handleBlow()">Tap to Blow ➔</button>
+        </div>
+
+        <!-- PHASE 3: REVEAL (MEMORIES GRID WITH ANIMATION) -->
+        <div id="phase3" class="hidden fade-in">
+            <div style="font-size: 30px; margin-bottom: 5px;">💝</div>
+            <h1>Happy Birthday! 🎂</h1>
+            <!-- <p>Looking back at every moment with you...</p> -->
+            
+            <div class="memory-grid">
+                <!-- Replace 'photoX.jpg' with your real images -->
+                <div class="polaroid" style="--r: -4deg;"><div class="img-wrapper"><img src="WhatsApp Image 2026-05-10 at 11.19.51 AM.jpeg" alt="Memory 1"></div></div>
+                <div class="polaroid" style="--r: 3deg;"><div class="img-wrapper"><img src="WhatsApp Image 2026-05-10 at 11.19.52 AM.jpeg" alt="Memory 2"></div></div>
+                <div class="polaroid" style="--r: -2deg;"><div class="img-wrapper"><img src="WhatsApp Image 2026-05-10 at 11.19.53 AM.jpeg" alt="Memory 3"></div></div>
+                <div class="polaroid" style="--r: 6deg;"><div class="img-wrapper"><img src="WhatsApp Image 2026-05-10 at 11.19.56 AM.jpeg" alt="Memory 4"></div></div>
+            </div>
+
+            <div id="gift" class="gift-box waiting" onclick="openGift()">🎁</div>
+            <div id="status-text">🎵 Song is playing...</div>
+        </div>
+
+        <!-- PHASE 4: THE NOTE -->
+        <div id="phase4" class="hidden fade-in">
+            <div style="text-align: center; margin-bottom: 10px; font-size: 40px; animation: pulseShake 3s infinite;">❤️❤️</div>
+            <div class="birthday-note">
+                <p><strong>Happy Birthday to the one who makes everything brighter ✨ ❤️</strong></p>
+                <p>Every moment with you feels like a beautiful dream I never want to wake up from. Your smile lights up my darkest days, and your love makes my life complete.</p>
+                <p>Today is all about celebrating the amazing person you are — kind, caring, strong, and endlessly beautiful.</p>
+                <p>I’m so grateful for every laugh, every hug, and every memory we share together. No matter where life takes us, my heart will always belong to you.</p>
+                <p>I hope this birthday brings you as much happiness as you bring into my life every single day.</p>
+                <p>I love spending time with you more than words can ever express. <strong>Happy Birthday 🎂✨</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        let bdayPlayer;
+        let notePlayer;
+        let isSongFinished = false;
+
+        function onYouTubeIframeAPIReady() {
+            bdayPlayer = new YT.Player('birthday-music', {
+                videoId: '2du6HVW28aw', 
+                events: { 'onStateChange': onBdayPlayerStateChange }
+            });
+
+            notePlayer = new YT.Player('note-music', {
+                videoId: 'l789l6X75-w', 
+                playerVars: { 'loop': 1 }
+            });
+        }
+
+        function onBdayPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.ENDED) {
+                unlockGift();
+            }
+        }
+
+        window.onload = () => {
+            const bar = document.getElementById('bar');
+            setTimeout(() => { bar.style.width = '100%'; }, 100);
+            setTimeout(() => {
+                document.getElementById('phase1').classList.add('hidden');
+                document.getElementById('phase2').classList.remove('hidden');
+            }, 4500);
+        };
+
+        function handleBlow() {
+            document.getElementById('flame').style.display = 'none';
+            bdayPlayer.playVideo();
+            
+            setTimeout(() => {
+                document.getElementById('phase2').classList.add('hidden');
+                document.getElementById('phase3').classList.remove('hidden');
+            }, 800);
+
+            setInterval(spawnFloatingElement, 600);
+        }
+
+        function unlockGift() {
+            isSongFinished = true;
+            const gift = document.getElementById('gift');
+            gift.classList.remove('waiting');
+            gift.classList.add('ready');
+            document.getElementById('status-text').innerText = "✨ Tap the gift to read my letter! ✨";
+            document.getElementById('status-text').style.color = "#d63384";
+        }
+
+        function openGift() {
+            if (!isSongFinished) {
+                document.getElementById('status-text').innerText = "⏳ Wait for the music to finish...";
+                return;
+            }
+            
+            bdayPlayer.stopVideo();
+            notePlayer.playVideo();
+
+            document.getElementById('phase3').classList.add('hidden');
+            document.getElementById('phase4').classList.remove('hidden');
+            
+            for(let i=0; i<20; i++) setTimeout(spawnFloatingElement, i * 150);
+            setInterval(spawnFloatingElement, 400); 
+        }
+
+        function spawnFloatingElement() {
+            const container = document.getElementById('bg-container');
+            const element = document.createElement('div');
+            element.classList.add('floating-element');
+            element.style.left = Math.random() * 100 + 'vw';
+            element.style.animationDuration = (Math.random() * 3 + 5) + 's';
+
+            const isHeart = Math.random() > 0.3; 
+            if (isHeart) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                const scale = Math.random() * 0.6 + 0.4;
+                heart.style.transform = `rotate(-45deg) scale(${scale})`;
+                element.appendChild(heart);
+            } else {
+                const balloon = document.createElement('div');
+                const colors = ['#ff85a2', '#feca57', '#54a0ff', '#1dd1a1', '#ff6b6b'];
+                balloon.style.width = '30px';
+                balloon.style.height = '40px';
+                balloon.style.borderRadius = '50%';
+                balloon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                element.appendChild(balloon);
+            }
+
+            container.appendChild(element);
+            setTimeout(() => element.remove(), 8000);
+        }
+    </script>
+</body>
+</html>
